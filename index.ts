@@ -2,6 +2,7 @@
  * pi-lazygit - open lazygit from inside pi.
  *
  * Inside Herdr, `/lazygit` (or ctrl+shift+g) opens lazygit in a temporary zoomed Herdr pane.
+ * Inside Rex, it opens in a split beside pi, zoomed to fill the tab; the pane closes with lazygit.
  * Elsewhere it suspends pi's TUI, hands lazygit the whole terminal, and
  * restores pi when lazygit exits.
  */
@@ -48,6 +49,28 @@ function openHerdrPane(ctx: ExtensionContext): string | null {
   );
 }
 
+/** Run a rex command; returns its stdout, or throws with the reason it failed. */
+function rex(args: string[]): string {
+  const result = spawnSync("rex", args, { encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(result.stderr.trim() || `exit ${result.status}`);
+  return result.stdout;
+}
+
+function openRexPane(ctx: ExtensionContext): string | null {
+  const session = process.env.REX_SESSION!;
+  try {
+    const split = ["split", "-s", session, "-c", ctx.cwd, "--label", COMMAND, "--json"];
+    if (process.env.REX_BLOCK) split.push("-b", process.env.REX_BLOCK);
+    const block = JSON.parse(rex([...split, "--", COMMAND])).block_ids?.[0];
+    if (!block) return "rex split returned no block id";
+    rex(["zoom", "-s", session, block, "--on"]);
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
 /** Suspend the TUI, run lazygit inheriting stdio, then restore the TUI. */
 function runInline(ctx: ExtensionContext): Promise<void> {
   return ctx.ui.custom<void>((tui, _theme, _keybindings, done) => {
@@ -63,7 +86,7 @@ function runInline(ctx: ExtensionContext): Promise<void> {
     tui.start();
     tui.requestRender(true);
     done();
-    return { render: () => [], invalidate: () => {} };
+    return { render: () => [], invalidate: () => { } };
   });
 }
 
@@ -80,6 +103,10 @@ async function open(ctx: ExtensionContext): Promise<void> {
     const error = openHerdrPane(ctx);
     if (!error) return;
     ctx.ui.notify(`Herdr pane failed, running inline: ${error}`, "warning");
+  } else if (process.env.REX_SESSION) {
+    const error = openRexPane(ctx);
+    if (!error) return;
+    ctx.ui.notify(`Rex pane failed, running inline: ${error}`, "warning");
   }
   await runInline(ctx);
 }

@@ -25,6 +25,10 @@ lazygit runs in pi's current working directory, so it picks up whichever repo th
 
 Inside a [Herdr](https://herdr.dev) pane (`HERDR_ENV=1`), lazygit opens in a temporary zoomed Herdr pane instead of taking over pi's terminal, and pi keeps running underneath. Herdr's prefix keys keep working there, so you can switch tabs or workspaces without closing lazygit. The extension links a small bundled Herdr plugin (`pi-lazygit`) on each open, so no Herdr config is needed. If the pane can't open, it falls back to the inline mode.
 
+## Rex
+
+Inside a [Rex](https://www.superlogical.com/rex) terminal (`REX_SESSION` set), lazygit opens in a split beside pi, zoomed to fill the tab, and pi keeps running underneath. Quitting lazygit closes the pane and restores the layout. If the pane can't open, it falls back to the inline mode.
+
 ## Modes
 
 The command only works in interactive TUI mode. In `print`, `json`, or `rpc` mode it reports an error instead of hanging on a terminal that isn't there.
