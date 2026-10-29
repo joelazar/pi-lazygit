@@ -27,7 +27,7 @@ Inside a [Herdr](https://herdr.dev) pane (`HERDR_ENV=1`), lazygit opens in a tem
 
 ## Rex
 
-Inside a [Rex](https://www.superlogical.com/rex) terminal (`REX_SESSION` set), lazygit opens in a split beside pi, zoomed to fill the tab, and pi keeps running underneath. Quitting lazygit closes the pane and restores the layout. If the pane can't open, it falls back to the inline mode.
+Inside a [Rex](https://www.superlogical.com/rex) terminal (`REX_SESSION` set), lazygit opens in a full-window floating layer over pi's tab, and pi keeps running underneath. Quitting lazygit closes the layer. Your splits are never touched. If the pane can't open, it falls back to the inline mode.
 
 ## Modes
 

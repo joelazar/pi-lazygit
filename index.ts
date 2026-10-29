@@ -2,7 +2,7 @@
  * pi-lazygit - open lazygit from inside pi.
  *
  * Inside Herdr, `/lazygit` (or ctrl+shift+g) opens lazygit in a temporary zoomed Herdr pane.
- * Inside Rex, it opens in a split beside pi, zoomed to fill the tab; the pane closes with lazygit.
+ * Inside Rex, it opens in a full-window floating layer over pi; the layer closes with lazygit.
  * Elsewhere it suspends pi's TUI, hands lazygit the whole terminal, and
  * restores pi when lazygit exits.
  */
@@ -58,13 +58,19 @@ function rex(args: string[]): string {
 }
 
 function openRexPane(ctx: ExtensionContext): string | null {
-  const session = process.env.REX_SESSION!;
+  const layer = {
+    bounds: [0, 0, 1, 1],
+    focus: true,
+    layout: {
+      block: {
+        flavor: "com.superlogical.terminal.shell",
+        label: COMMAND,
+        options: { command: [COMMAND], cwd: ctx.cwd },
+      },
+    },
+  };
   try {
-    const split = ["split", "-s", session, "-c", ctx.cwd, "--label", COMMAND, "--json"];
-    if (process.env.REX_BLOCK) split.push("-b", process.env.REX_BLOCK);
-    const block = JSON.parse(rex([...split, "--", COMMAND])).block_ids?.[0];
-    if (!block) return "rex split returned no block id";
-    rex(["zoom", "-s", session, block, "--on"]);
+    rex(["api", "call", "-s", process.env.REX_SESSION!, "session.new_layer", JSON.stringify(layer)]);
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
